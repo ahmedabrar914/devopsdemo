@@ -1,0 +1,21 @@
+name: Terraform network validation
+on:
+  push:
+    paths: ['projects/terraform-aws-network/**', '.github/workflows/terraform-network.yml']
+  pull_request:
+    paths: ['projects/terraform-aws-network/**', '.github/workflows/terraform-network.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/terraform-aws-network
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.9.8'
+      - run: terraform init -backend=false
+      - run: terraform validate
