@@ -1,0 +1,29 @@
+name: Kubernetes delivery integration
+on:
+  push:
+    paths: ['projects/kubernetes-delivery/**', '.github/workflows/kubernetes-delivery.yml']
+  pull_request:
+    paths: ['projects/kubernetes-delivery/**', '.github/workflows/kubernetes-delivery.yml']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: delivery
+      - working-directory: projects/kubernetes-delivery
+        run: |
+          docker build -t demo-api:v1 .
+          kind load docker-image demo-api:v1 --name delivery
+          kubectl apply -f k8s.yaml
+          bash smoke.sh
+          kubectl set image deployment/demo-api api=demo-api:missing
+          if kubectl rollout status deployment/demo-api --timeout=30s; then
+            echo "Unexpected rollout success"
+            exit 1
+          fi
+          kubectl rollout undo deployment/demo-api
+          bash smoke.sh
