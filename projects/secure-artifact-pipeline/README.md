@@ -18,5 +18,3 @@ python -m unittest -v
 ```
 
 Exit codes: 0 verified, 1 mismatch, 2 input or I/O error. The expected digest must come from an independently trusted source; a checksum alone does not establish publisher authenticity. This lab does not download, sign, upload or promote artifacts. Cloud storage, signed manifests and immutable promotion are future extensions.
-
-AI-assisted portfolio implementation.
