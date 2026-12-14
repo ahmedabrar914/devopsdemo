@@ -1,0 +1,43 @@
+name: Commerce reliability integration
+on:
+  push:
+    paths: ['platforms/commerce-reliability/**', '.github/workflows/commerce-reliability.yml']
+  pull_request:
+    paths: ['platforms/commerce-reliability/**', '.github/workflows/commerce-reliability.yml']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platforms/commerce-reliability
+    env:
+      DB_PASSWORD: ci-local-only
+      GRAFANA_PASSWORD: ci-local-only
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/readyz; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: python tests/integration.py
+      - run: |
+          bash ops/backup.sh
+          bash ops/restore-test.sh
+      - run: |
+          docker compose stop db
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/readyz)" = 503
+          docker compose start db
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/readyz; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - if: always()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v
