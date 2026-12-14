@@ -22,5 +22,3 @@ Status 0 represents a transport failure. HTTP 2xx is success. Redirects follow P
 
 ## Design tradeoffs
 This is a one-shot probe suitable for a scheduler, not a persistent monitoring service. JSON can be ingested by a log collector. Prometheus export, SLO windows and alert deduplication are future extensions. No production deployment or performance claims are made.
-
-AI-assisted portfolio implementation; review and extend before presenting it as personal work.
