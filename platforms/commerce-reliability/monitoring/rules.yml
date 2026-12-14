@@ -1,0 +1,17 @@
+groups:
+  - name: commerce
+    rules:
+      - alert: CommerceScrapeDown
+        expr: up{job="commerce"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Commerce API scrape unavailable
+      - alert: CommerceHighErrorRate
+        expr: (sum(rate(flask_http_request_total{job="commerce",status=~"5.."}[5m])) / clamp_min(sum(rate(flask_http_request_total{job="commerce"}[5m])), 0.001)) > 0.01
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: HTTP error ratio exceeds one percent
